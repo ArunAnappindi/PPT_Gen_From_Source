@@ -1,0 +1,31 @@
+#!/bin/sh
+# Apache Maven Wrapper startup script
+# Copyright 2015-2023 the original author or authors.
+
+if [ -z "$MAVEN_WRAPPER_PROPERTIES_PATH" ]; then
+  MAVEN_WRAPPER_PROPERTIES_PATH="$1"
+fi
+
+MAVEN_WRAPPER_PROPERTIES_PATH="${MAVEN_WRAPPER_PROPERTIES_PATH:-"${1}/.mvn/wrapper/maven-wrapper.properties"}"
+
+if [ ! -f "$MAVEN_WRAPPER_PROPERTIES_PATH" ]; then
+    echo "Maven wrapper properties file not found at $MAVEN_WRAPPER_PROPERTIES_PATH"
+    exit 1
+fi
+
+MAVEN_WRAPPER_JAR="$MAVEN_WRAPPER_JAR_PATH"
+if [ -z "$MAVEN_WRAPPER_JAR" ]; then
+    MAVEN_WRAPPER_JAR="$(pwd)/.mvn/wrapper/maven-wrapper.jar"
+fi
+
+MAVEN_WRAPPER_BOOTSTRAP_JAR="$MAVEN_WRAPPER_BOOTSTRAP_JAR_PATH"
+if [ -z "$MAVEN_WRAPPER_BOOTSTRAP_JAR" ]; then
+    MAVEN_WRAPPER_BOOTSTRAP_JAR="$(pwd)/.mvn/wrapper/MavenWrapperDownloader.java"
+fi
+
+exec "$JAVACMD" \
+  $MAVEN_OPTS \
+  -classpath "$MAVEN_WRAPPER_JAR" \
+  "-Dmaven.multiModuleProjectDirectory=$(pwd)" \
+  org.apache.maven.wrapper.MavenWrapperMain "$@"
+

@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPT Generator - Create presentations from web sources</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #2980b9;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --dark-color: #2c3e50;
+            --light-color: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .navbar {
+            background-color: var(--dark-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: white !important;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 60px 20px;
+            border-radius: 10px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .hero-section h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .hero-section p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.95;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            padding: 12px 30px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #1f618d;
+            border-color: #1f618d;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-radius: 10px;
+            background: white;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px 10px 0 0;
+            padding: 15px 20px;
+        }
+
+        .form-section {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+        }
+
+        .form-section h2 {
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .form-control {
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            padding: 12px 15px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(41, 128, 185, 0.25);
+        }
+
+        .url-input-container {
+            margin-bottom: 20px;
+        }
+
+        .add-url-btn {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-url-btn:hover {
+            background-color: #229954;
+            transform: translateY(-2px);
+        }
+
+        .remove-url-btn {
+            background-color: var(--danger-color);
+            border-color: var(--danger-color);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .recent-presentations {
+            margin-top: 40px;
+        }
+
+        .presentation-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .presentation-item:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-completed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-processing {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-failed {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .container {
+            max-width: 1000px;
+        }
+
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 20px;
+            margin-top: 50px;
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 200px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .loader {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .spinner-border {
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-file-ppt"></i> PPT Generator
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/presentations">My Presentations</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container my-5">
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <h1><i class="bi bi-lightning"></i> Generate Professional Presentations in Seconds</h1>
+            <p>Convert web content into beautiful, structured PowerPoint presentations automatically</p>
+            <a href="#generate-section" class="btn btn-light btn-lg">Get Started</a>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" th:text="${totalPresentations}">0</div>
+                <div class="stat-label">Presentations Created</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">Success Rate</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">&lt;1 min</div>
+                <div class="stat-label">Average Generation Time</div>
+            </div>
+        </div>
+
+        <!-- Generation Form -->
+        <div class="form-section" id="generate-section">
+            <h2><i class="bi bi-pencil-square"></i> Create a New Presentation</h2>
+            <form id="generationForm" class="needs-validation" novalidate>
+                <div class="mb-3">
+                    <label for="title" class="form-label">Presentation Title *</label>
+                    <input type="text" class="form-control" id="title" name="title" required
+                           placeholder="Enter presentation title">
+                    <div class="invalid-feedback">
+                        Please provide a presentation title.
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="2"
+                              placeholder="Optional description for your presentation"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Source URLs *</label>
+                    <div id="urlInputs">
+                        <div class="url-input-container">
+                            <div class="input-group">
+                                <input type="url" class="form-control url-input" name="urls"
+                                       placeholder="https://example.com" required>
+                                <button type="button" class="btn btn-danger remove-url-btn" style="display: none;">
+                                    <i class="bi bi-trash"></i> Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn add-url-btn mt-2" id="addUrlBtn">
+                        <i class="bi bi-plus"></i> Add Another URL
+                    </button>
+                    <small class="form-text text-muted">Add one or more URLs to extract content from</small>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="includeSummary" name="includeSummary" checked>
+                        <label class="form-check-label" for="includeSummary">
+                            Include Summary Slide
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="includeGlossary" name="includeGlossary" checked>
+                        <label class="form-check-label" for="includeGlossary">
+                            Include Glossary
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="includeReferences" name="includeReferences" checked>
+                        <label class="form-check-label" for="includeReferences">
+                            Include References
+                        </label>
+                    </div>
+                </div>
+
+                <div class="alert alert-info d-none" id="errorAlert" role="alert">
+                    <strong>Error:</strong> <span id="errorMessage"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100" id="generateBtn">
+                    <i class="bi bi-lightning"></i> Generate Presentation
+                </button>
+
+                <div class="loader" id="loader">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Generating your presentation... This may take a moment.</p>
+                </div>
+            </form>
+        </div>
+
+        <!-- Recent Presentations -->
+        <div class="recent-presentations" th:if="${recentPresentations.size() > 0}">
+            <h2><i class="bi bi-clock-history"></i> Recent Presentations</h2>
+            <div th:each="presentation : ${recentPresentations}" class="presentation-item">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="mb-2" th:text="${presentation.title}">Presentation Title</h5>
+                        <p class="mb-2 text-muted" th:text="${presentation.description}">Description</p>
+                        <small class="text-muted" th:text="'Created: ' + ${#temporals.format(presentation.createdAt, 'MMM dd, yyyy HH:mm')}">
+                            Created date
+                        </small>
+                    </div>
+                    <div>
+                        <span class="status-badge" th:classappend="'status-' + ${presentation.status.toString().toLowerCase()}"
+                              th:text="${presentation.status}">Status</span>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <a th:href="'/presentation/' + ${presentation.id}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-eye"></i> View
+                    </a>
+                    <a th:if="${presentation.status.toString() == 'COMPLETED'}"
+                       th:href="'/api/presentations/' + ${presentation.id} + '/download'"
+                       class="btn btn-sm btn-success">
+                        <i class="bi bi-download"></i> Download
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2024 PPT Generator from Web Sources. All rights reserved.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Add URL input functionality
+        document.getElementById('addUrlBtn').addEventListener('click', function() {
+            const urlContainer = document.getElementById('urlInputs');
+            const newInput = document.createElement('div');
+            newInput.className = 'url-input-container';
+            newInput.innerHTML = `
+                <div class="input-group">
+                    <input type="url" class="form-control url-input" name="urls"
+                           placeholder="https://example.com" required>
+                    <button type="button" class="btn btn-danger remove-url-btn">
+                        <i class="bi bi-trash"></i> Remove
+                    </button>
+                </div>
+            `;
+            urlContainer.appendChild(newInput);
+            updateRemoveButtons();
+        });
+
+        // Remove URL input functionality
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.remove-url-btn')) {
+                e.target.closest('.url-input-container').remove();
+                updateRemoveButtons();
+            }
+        });
+
+        function updateRemoveButtons() {
+            const containers = document.querySelectorAll('.url-input-container');
+            containers.forEach(container => {
+                const removeBtn = container.querySelector('.remove-url-btn');
+                removeBtn.style.display = containers.length > 1 ? 'block' : 'none';
+            });
+        }
+
+        // Form submission
+        document.getElementById('generationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const form = this;
+            if (!form.checkValidity()) {
+                form.classList.add('was-validated');
+                return;
+            }
+
+            // Collect form data
+            const urls = Array.from(document.querySelectorAll('.url-input')).map(input => input.value);
+            const requestData = {
+                urls: urls,
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                includeSummary: document.getElementById('includeSummary').checked,
+                includeGlossary: document.getElementById('includeGlossary').checked,
+                includeReferences: document.getElementById('includeReferences').checked
+            };
+
+            // Show loader
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('generateBtn').disabled = true;
+            document.getElementById('errorAlert').classList.add('d-none');
+
+            // Send request
+            fetch('/api/presentations/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(data => {
+                        throw new Error(data.message || 'Failed to generate presentation');
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                // Redirect to presentation details page
+                window.location.href = '/presentation/' + data.id;
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('errorMessage').textContent = error.message;
+                document.getElementById('errorAlert').classList.remove('d-none');
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('generateBtn').disabled = false;
+            });
+        });
+
+        // Initialize
+        updateRemoveButtons();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,9 @@
+<archetype>
+  <id>PPT_Gen_From_Source</id>
+  <sources>
+    <source>src/main/java/App.java</source>
+  </sources>
+  <testSources>
+    <source>src/test/java/AppTest.java</source>
+  </testSources>
+</archetype>

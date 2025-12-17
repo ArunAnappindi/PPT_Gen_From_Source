@@ -1,0 +1,16 @@
+target/
+.git/
+.gitignore
+.mvn/
+mvnw
+mvnw.cmd
+.idea/
+*.iml
+*.iws
+*.ipr
+.DS_Store
+logs/
+*.log
+.env
+.env.local
+
